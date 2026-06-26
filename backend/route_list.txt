@@ -1,0 +1,64 @@
+
+  GET|HEAD        / ................................................................................ routes/web.php:11
+  GET|HEAD        admin/categories ........................... admin.categories.index › Admin\CategoryController@index
+  POST            admin/categories ........................... admin.categories.store › Admin\CategoryController@store
+  GET|HEAD        admin/categories/create .................. admin.categories.create › Admin\CategoryController@create
+  GET|HEAD        admin/categories/{category} .................. admin.categories.show › Admin\CategoryController@show
+  PUT|PATCH       admin/categories/{category} .............. admin.categories.update › Admin\CategoryController@update
+  DELETE          admin/categories/{category} ............ admin.categories.destroy › Admin\CategoryController@destroy
+  GET|HEAD        admin/categories/{category}/edit ............. admin.categories.edit › Admin\CategoryController@edit
+  GET|HEAD        admin/dashboard .................................. admin.dashboard › Admin\DashboardController@index
+  GET|HEAD        admin/login ........................................... admin.login › Admin\AuthController@showLogin
+  POST            admin/login ........................................ admin.login.submit › Admin\AuthController@login
+  POST            admin/logout ............................................ admin.logout › Admin\AuthController@logout
+  GET|HEAD        admin/orders ...................................... admin.orders.index › Admin\OrderController@index
+  GET|HEAD        admin/orders/{order} ................................ admin.orders.show › Admin\OrderController@show
+  GET|HEAD        admin/products ................................ admin.products.index › Admin\ProductController@index
+  POST            admin/products ................................ admin.products.store › Admin\ProductController@store
+  GET|HEAD        admin/products/create ....................... admin.products.create › Admin\ProductController@create
+  GET|HEAD        admin/products/{product} ........................ admin.products.show › Admin\ProductController@show
+  PUT|PATCH       admin/products/{product} .................... admin.products.update › Admin\ProductController@update
+  DELETE          admin/products/{product} .................. admin.products.destroy › Admin\ProductController@destroy
+  GET|HEAD        admin/products/{product}/edit ................... admin.products.edit › Admin\ProductController@edit
+  GET|HEAD        admin/users ......................................... admin.users.index › Admin\UserController@index
+  GET|HEAD        admin/users/{user} .................................... admin.users.show › Admin\UserController@show
+  GET|HEAD        api/admin/categories ..................... admin.api.categories.index › Api\CategoryController@index
+  POST            api/admin/categories ..................... admin.api.categories.store › Api\CategoryController@store
+  GET|HEAD        api/admin/categories/{category} ............ admin.api.categories.show › Api\CategoryController@show
+  PUT|PATCH       api/admin/categories/{category} ........ admin.api.categories.update › Api\CategoryController@update
+  DELETE          api/admin/categories/{category} ...... admin.api.categories.destroy › Api\CategoryController@destroy
+  GET|HEAD        api/admin/dashboard ................................... admin.api. › Admin\DashboardController@index
+  GET|HEAD        api/admin/products .......................... admin.api.products.index › Api\ProductController@index
+  POST            api/admin/products .......................... admin.api.products.store › Api\ProductController@store
+  GET|HEAD        api/admin/products/{product} .................. admin.api.products.show › Api\ProductController@show
+  PUT|PATCH       api/admin/products/{product} .............. admin.api.products.update › Api\ProductController@update
+  DELETE          api/admin/products/{product} ............ admin.api.products.destroy › Api\ProductController@destroy
+  GET|HEAD        api/cart .................................................................. Api\CartController@index
+  POST            api/cart .................................................................. Api\CartController@store
+  PATCH           api/cart/{id} ............................................................ Api\CartController@update
+  DELETE          api/cart/{id} ........................................................... Api\CartController@destroy
+  GET|HEAD        api/categories ........................................................ Api\CategoryController@index
+  POST            api/checkout .......................................................... Api\CheckoutController@store
+  POST            api/login ................................................................. Api\AuthController@login
+  POST            api/logout ............................................................... Api\AuthController@logout
+  GET|HEAD        api/orders ............................................................... Api\OrderController@index
+  GET|HEAD        api/orders/{id} ........................................................... Api\OrderController@show
+  GET|HEAD        api/products ........................................................... Api\ProductController@index
+  GET|HEAD        api/products/search ................................................... Api\ProductController@search
+  GET|HEAD        api/products/{id} ....................................................... Api\ProductController@show
+  GET|HEAD        api/products/{id}/reviews ............................................... Api\ReviewController@index
+  POST            api/products/{id}/reviews ............................................... Api\ReviewController@store
+  GET|HEAD        api/profile ............................................................. Api\ProfileController@show
+  PUT             api/profile ........................................................... Api\ProfileController@update
+  PUT             api/profile/password .......................................... Api\ProfileController@changePassword
+  POST            api/register ........................................................... Api\AuthController@register
+  GET|HEAD        api/wishlist ......................................... wishlist.index › Api\WishlistController@index
+  POST            api/wishlist ......................................... wishlist.store › Api\WishlistController@store
+  DELETE          api/wishlist/{wishlist} .......................... wishlist.destroy › Api\WishlistController@destroy
+  GET|HEAD        sanctum/csrf-cookie .............. sanctum.csrf-cookie › Laravel\Sanctum › CsrfCookieController@show
+  GET|HEAD        storage/{path} storage.local › vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemService…
+  PUT             storage/{path} storage.local.upload › vendor/laravel/framework/src/Illuminate/Filesystem/Filesystem…
+  GET|HEAD        up ..... vendor/laravel/framework/src/Illuminate/Foundation/Configuration/ApplicationBuilder.php:219
+
+                                                                                                   Showing [60] routes
+
