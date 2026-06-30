@@ -9,14 +9,14 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\UserController;
 
 Route::get('/', function () {
-    return redirect('/products');
+    return redirect('/admin/login');
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 
-    Route::middleware(['web', 'admin.auth', 'can:access-admin'])->group(function () {
+    Route::middleware(['admin.auth', 'can:access-admin'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::resource('categories', CategoryController::class);
         Route::resource('products', ProductController::class);

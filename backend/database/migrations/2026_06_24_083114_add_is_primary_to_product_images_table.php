@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('product_images', function (Blueprint $table) {
-            $table->boolean('is_primary')->default(false)->after('image_url');
-        });
+        if (!Schema::hasColumn('product_images', 'is_primary')) {
+            Schema::table('product_images', function (Blueprint $table) {
+                $table->boolean('is_primary')->default(false);
+            });
+        }
     }
 
     /**
@@ -21,8 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('product_images', function (Blueprint $table) {
-            $table->dropColumn('is_primary');
-        });
+        if (Schema::hasColumn('product_images', 'is_primary')) {
+            Schema::table('product_images', function (Blueprint $table) {
+                $table->dropColumn('is_primary');
+            });
+        }
     }
 };

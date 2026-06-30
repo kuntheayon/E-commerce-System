@@ -12,6 +12,8 @@ export interface User {
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
   const token = ref<string | null>(localStorage.getItem('token'))
+  const isLoading = ref(false)
+  const isInitialized = ref(false)
 
   const isAuthenticated = computed(() => !!token.value)
   const isAdmin = computed(() => user.value?.role === 'admin')
@@ -26,6 +28,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
     token.value = null
     localStorage.removeItem('token')
+    delete api.defaults.headers.common.Authorization
   }
 
   async function login(email: string, password: string) {
@@ -79,6 +82,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function fetchProfile() {
+    isLoading.value = true
     try {
       const response = await api.get('/profile')
       user.value = response.data
@@ -86,21 +90,26 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (error) {
       clearAuth()
       return null
+    } finally {
+      isLoading.value = false
     }
   }
 
-  function init() {
+  async function init() {
     const savedToken = localStorage.getItem('token')
     if (savedToken) {
       token.value = savedToken
       api.defaults.headers.common.Authorization = `Bearer ${savedToken}`
-      fetchProfile()
+      await fetchProfile()
     }
+    isInitialized.value = true
   }
 
   return {
     user,
     token,
+    isLoading,
+    isInitialized,
     isAuthenticated,
     isAdmin,
     login,

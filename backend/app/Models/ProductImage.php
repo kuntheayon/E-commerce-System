@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class ProductImage extends Model
 {
+    use HasFactory;
     protected $fillable = ['product_id', 'image_path', 'is_primary'];
 
     protected $casts = [
@@ -20,7 +22,7 @@ class ProductImage extends Model
         if (str_starts_with($this->image_path, 'http://') || str_starts_with($this->image_path, 'https://')) {
             return $this->image_path;
         }
-        return url('storage/' . $this->image_path);
+        return '/storage/' . $this->image_path;
     }
 
     public function product()

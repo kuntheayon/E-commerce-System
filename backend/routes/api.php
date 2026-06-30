@@ -8,11 +8,10 @@ use App\Http\Controllers\API\WishlistController;
 use App\Http\Controllers\API\CartController;
 use App\Http\Controllers\API\CheckoutController;
 use App\Http\Controllers\API\OrderController;
-use App\Http\Controllers\API\ProfileController;
 use App\Http\Controllers\API\ReviewController;
-use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
-use App\Http\Controllers\Admin\ProductController as AdminProductController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\API\Admin\UserController as AdminUserController;
+use App\Http\Controllers\API\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\API\Admin\DashboardController as ApiDashboardController;
 
 /* Public API Endpoints */
 Route::get('/categories', [CategoryController::class, 'index']);
@@ -29,10 +28,10 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     
-    // User Profile
-    Route::get('/profile', [ProfileController::class, 'show']);
-    Route::put('/profile', [ProfileController::class, 'update']);
-    Route::put('/profile/password', [ProfileController::class, 'changePassword']);
+    // User Profile - POST for file upload support
+    Route::get('/profile', [\App\Http\Controllers\API\ProfileController::class, 'show']);
+    Route::post('/profile', [\App\Http\Controllers\API\ProfileController::class, 'update']);
+    Route::put('/profile/password', [\App\Http\Controllers\API\ProfileController::class, 'changePassword']);
 
     // Wishlist system
     Route::apiResource('wishlist', WishlistController::class)->except(['update', 'show']);
@@ -54,7 +53,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
 /* Admin API Routing (requires admin role via gate) */
 Route::middleware(['auth:sanctum', 'can:access-admin'])->prefix('admin')->name('admin.api.')->group(function () {
-    Route::get('/dashboard', [AdminDashboardController::class, 'index']);
+    Route::get('/dashboard', [ApiDashboardController::class, 'index']);
     Route::apiResource('categories', CategoryController::class);
     Route::apiResource('products', ProductController::class);
+    Route::get('/users', [AdminUserController::class, 'index']);
+    Route::post('/users/{id}', [AdminUserController::class, 'update']);
+    Route::get('/orders', [AdminOrderController::class, 'index']);
+    Route::get('/orders/{id}', [AdminOrderController::class, 'show']);
 });

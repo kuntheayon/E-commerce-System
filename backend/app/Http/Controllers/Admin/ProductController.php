@@ -1,23 +1,45 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Product;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
+    private function generateUniqueSlug(string $name, ?int $excludeId = null): string
+    {
+        $slug = Str::slug($name);
+        $originalSlug = $slug;
+        $counter = 1;
+
+        do {
+            $query = Product::where('slug', $slug);
+            if ($excludeId) {
+                $query->where('id', '!=', $excludeId);
+            }
+            if (! $query->exists()) {
+                return $slug;
+            }
+            $slug = $originalSlug.'-'.$counter;
+            $counter++;
+        } while (true);
+    }
+
     public function index()
     {
         $products = Product::with('category', 'primaryImage')->latest()->paginate(10);
+
         return view('admin.products.index', compact('products'));
     }
 
     public function create()
     {
         $categories = Category::where('is_active', true)->get();
+
         return view('admin.products.create', compact('categories'));
     }
 
@@ -31,16 +53,13 @@ class ProductController extends Controller
             'stock' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
             'image' => 'nullable|image|max:2048',
-            'is_active' => 'sometimes|boolean',
         ]);
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['name']);
+            $validated['slug'] = $this->generateUniqueSlug($validated['name']);
         }
 
-        if (!isset($validated['is_active'])) {
-            $validated['is_active'] = true;
-        }
+        $validated['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('products', 'public');
@@ -55,6 +74,7 @@ class ProductController extends Controller
     public function show(string $id)
     {
         $product = Product::with('category')->findOrFail($id);
+
         return view('admin.products.show', compact('product'));
     }
 
@@ -62,6 +82,7 @@ class ProductController extends Controller
     {
         $product = Product::with('category')->findOrFail($id);
         $categories = Category::where('is_active', true)->get();
+
         return view('admin.products.edit', compact('product', 'categories'));
     }
 
@@ -71,22 +92,19 @@ class ProductController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255|unique:products,slug,' . $product->id,
+            'slug' => 'nullable|string|max:255|unique:products,slug,'.$product->id.',id',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
             'image' => 'nullable|image|max:2048',
-            'is_active' => 'sometimes|boolean',
         ]);
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['name']);
+            $validated['slug'] = $this->generateUniqueSlug($validated['name'], $product->id);
         }
 
-        if (!isset($validated['is_active'])) {
-            $validated['is_active'] = true;
-        }
+        $validated['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('products', 'public');

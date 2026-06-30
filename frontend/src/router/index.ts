@@ -11,6 +11,12 @@ import WishlistView from "../views/WishlistView.vue";
 import OrdersView from "../views/OrdersView.vue";
 import ProfileView from "../views/ProfileView.vue";
 import AdminProductsView from "../views/AdminProductsView.vue";
+import AdminPanel from "../views/admin/AdminPanel.vue";
+import DashboardView from "../views/admin/DashboardView.vue";
+import CustomersView from "../views/admin/CustomersView.vue";
+import AnalyticsView from "../views/admin/AnalyticsView.vue";
+import AdminCategoriesView from "../views/admin/AdminCategoriesView.vue";
+import AdminOrdersView from "../views/admin/AdminOrdersView.vue";
 import NotFoundView from "../views/NotFoundView.vue";
 import { useAuthStore } from "@/stores/auth";
 
@@ -27,18 +33,34 @@ const router = createRouter({
     { path: "/wishlist", component: WishlistView },
     { path: "/orders", component: OrdersView },
     { path: "/profile", component: ProfileView },
-    { path: "/admin/products", component: AdminProductsView, meta: { requiresAdmin: true } },
+    {
+      path: "/admin",
+      component: AdminPanel,
+      meta: { requiresAdmin: true },
+      children: [
+        { path: "", name: "admin-dashboard", component: DashboardView },
+        { path: "products", component: AdminProductsView },
+        { path: "categories", component: AdminCategoriesView },
+        { path: "customers", component: CustomersView },
+        { path: "orders", component: AdminOrdersView },
+        { path: "analytics", component: AnalyticsView },
+      ]
+    },
     { path: "/:pathMatch(.*)*", component: NotFoundView },
   ],
 });
 
 router.beforeEach((to, _from, next) => {
   const authStore = useAuthStore()
-  if (to.meta.requiresAdmin && !authStore.isAdmin) {
-    next("/")
-  } else {
-    next()
+  if (to.meta.requiresAdmin) {
+    if (!authStore.isAuthenticated) {
+      return next("/")
+    }
+    if (authStore.user && !authStore.isAdmin) {
+      return next("/")
+    }
   }
+  next()
 });
 
 export default router;

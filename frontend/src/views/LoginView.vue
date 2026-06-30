@@ -1,31 +1,67 @@
 <template>
   <div class="login-page">
-    <div class="card">
-      <h1>Welcome Back</h1>
-      <p class="subtitle">Login to your account</p>
-      <form @submit.prevent="handleLogin" class="form">
+    <div class="auth-card">
+      <div class="auth-header">
+        <svg class="auth-logo-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Sign in to your account to continue</p>
+      </div>
+
+      <form @submit.prevent="handleLogin" class="auth-form">
         <div class="form-group">
-          <label for="email">Email</label>
-          <input v-model="email" type="email" id="email" placeholder="you@example.com" required />
+          <label class="form-label" for="email">Email address</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <input v-model="email" type="email" id="email" placeholder="you@example.com" required class="form-input has-icon" />
+          </div>
         </div>
+
         <div class="form-group">
-          <label for="password">Password</label>
-          <input v-model="password" type="password" id="password" placeholder="Enter your password" required />
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input v-model="password" type="password" id="password" placeholder="Enter your password" required class="form-input has-icon" />
+          </div>
         </div>
-        <div v-if="message" :class="['message', success ? 'message-success' : 'message-error']">
-          {{ message }}
+
+        <div v-if="message" :class="['alert', messageType]">
+          <svg v-if="messageType === 'success'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>{{ message }}</span>
         </div>
-        <button type="submit" class="btn-primary" :disabled="loading">{{ loading ? 'Signing in...' : 'Sign In' }}</button>
+
+        <button type="submit" :disabled="loading" class="btn btn-primary btn-full btn-auth">
+          <span v-if="loading" class="spinner-sm"></span>
+          {{ loading ? 'Signing in...' : 'Sign In' }}
+        </button>
       </form>
-      <p class="footer-text">
-        Don't have an account? <router-link to="/register" class="link">Create one</router-link>
+
+      <p class="auth-footer">
+        Don't have an account?
+        <router-link to="/register" class="link-primary">Create one</router-link>
       </p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 
 const authStore = useAuthStore()
@@ -35,15 +71,20 @@ const message = ref('')
 const success = ref(false)
 const loading = ref(false)
 
+const messageType = computed(() => (success.value && message.value ? 'success' : 'error'))
+
 async function handleLogin() {
   loading.value = true
   message.value = ''
-  const result = await authStore.login(email.value, password.value)
-  loading.value = false
-  message.value = result.message
-  success.value = result.success
-  if (result.success) {
-    window.location.href = '/'
+  try {
+    const response = await authStore.login(email.value, password.value)
+    message.value = response.message
+    success.value = response.success
+  } catch (e: any) {
+    message.value = e.response?.data?.message || 'Login failed'
+    success.value = false
+  } finally {
+    loading.value = false
   }
 }
 </script>
@@ -54,102 +95,204 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8fafc;
-  padding: 2rem;
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #f8fafc 100%);
+  padding: 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
 }
-.card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.75rem;
-  padding: 2.5rem;
+
+.login-page::before {
+  content: '';
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(79, 70, 229, 0.06) 0%, transparent 70%);
+  top: -200px;
+  right: -100px;
+  border-radius: 50%;
+}
+
+.auth-card {
   width: 100%;
-  max-width: 400px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  max-width: 420px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  padding: 2.5rem;
+  box-shadow: var(--shadow-xl);
+  position: relative;
+  z-index: 1;
 }
-h1 {
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth-logo-icon {
+  color: var(--color-primary);
+  margin-bottom: 0.75rem;
+}
+
+.auth-title {
   font-size: 1.75rem;
-  font-weight: 700;
-  color: #1e293b;
+  font-weight: 800;
+  color: var(--color-text);
+  letter-spacing: -0.03em;
   margin-bottom: 0.25rem;
 }
-.subtitle {
-  color: #64748b;
-  margin-bottom: 2rem;
-  font-size: 0.95rem;
+
+.auth-subtitle {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
 }
-.form {
+
+.auth-form {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
+
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
 }
-label {
+
+.form-label {
+  font-size: 0.8rem;
   font-weight: 600;
-  font-size: 0.875rem;
-  color: #374151;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.01em;
 }
-input {
-  padding: 0.625rem 0.875rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.375rem;
+
+.input-wrap {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.form-input {
+  padding: 0.75rem 1rem 0.75rem 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
   font-size: 0.95rem;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  color: var(--color-text);
+  background: var(--color-surface);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  width: 100%;
 }
-input:focus {
+
+.form-input:focus {
   outline: none;
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
 }
-.message {
-  padding: 0.75rem 1rem;
-  border-radius: 0.375rem;
+
+.form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius);
   font-size: 0.875rem;
   font-weight: 500;
 }
-.message-success {
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
+
+.alert.success {
+  background: var(--color-success-light);
+  color: #065f46;
+  border: 1px solid #a7f3d0;
 }
-.message-error {
-  background: #fef2f2;
+
+.alert.error {
+  background: var(--color-error-light);
   color: #991b1b;
   border: 1px solid #fecaca;
 }
-.btn-primary {
-  padding: 0.75rem;
-  background: #4f46e5;
-  color: #fff;
-  border: none;
-  border-radius: 0.375rem;
+
+.btn-full {
+  width: 100%;
+}
+
+.btn-auth {
+  padding: 0.875rem;
+  border-radius: var(--radius-xl);
   font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s;
 }
-.btn-primary:hover {
-  background: #4338ca;
-}
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.footer-text {
+
+.auth-footer {
   text-align: center;
-  margin-top: 1.5rem;
+  margin-top: 2rem;
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
-.link {
-  color: #4f46e5;
+
+.link-primary {
+  color: var(--color-primary);
   font-weight: 600;
   text-decoration: none;
 }
-.link:hover {
+
+.link-primary:hover {
   text-decoration: underline;
+}
+
+.spinner-sm {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all var(--transition);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.3);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+  transform: translateY(-2px);
+  color: #fff;
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 </style>

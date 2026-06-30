@@ -1,33 +1,48 @@
 <template>
-  <div class="product-card">
-    <div class="product-image">
-      <img 
-        v-if="hasValidImage" 
-        :src="productImage" 
+  <router-link :to="productLink" class="product-card">
+    <div class="card-image-wrap">
+      <img
+        v-if="hasValidImage"
+        :src="productImage"
         :alt="product.name"
-        @error="handleImageError"
+        class="card-image"
         loading="lazy"
+        @error="handleImageError"
       />
       <div v-else class="image-placeholder">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
           <circle cx="8.5" cy="8.5" r="1.5"></circle>
           <polyline points="21 15 16 10 5 21"></polyline>
         </svg>
-        <span>No Image</span>
+      </div>
+      <div class="card-overlay">
+        <span class="overlay-text">Quick View</span>
       </div>
     </div>
-    <div class="product-info">
-      <h3>{{ product.name }}</h3>
-      <p class="price">${{ product.price }}</p>
-      <router-link :to="`/products/${product.id}`" class="view-btn">View Details</router-link>
+    <div class="card-body">
+      <span class="card-category" v-if="product.category">{{ product.category.name }}</span>
+      <h3 class="card-title">{{ product.name }}</h3>
+      <div class="card-footer-row">
+        <span class="card-price">${{ formatPrice(product.price) }}</span>
+        <button class="btn-icon" title="Add to cart" @click.prevent="quickAdd">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </button>
+      </div>
     </div>
-  </div>
+  </router-link>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { api } from '@/services/api'
 
+const router = useRouter()
 const props = defineProps<{
   product: {
     id: number
@@ -37,6 +52,8 @@ const props = defineProps<{
     image_url?: string | null
     images?: Array<{ image_url: string }> | null
     primary_image?: { image_url: string } | null
+    stock?: number
+    category?: { name: string } | null
   }
 }>()
 
@@ -56,81 +73,163 @@ const hasValidImage = computed(() => {
   return !!productImage.value && !imageError.value
 })
 
+const productLink = computed(() => `/products/${props.product.id}`)
+
 function handleImageError() {
   imageError.value = true
+}
+
+function formatPrice(price: number) {
+  return Number(price).toFixed(2)
+}
+
+async function quickAdd() {
+  try {
+    await api.post('/cart', { product_id: props.product.id, quantity: 1, price: props.product.price })
+  } catch (e: any) {
+    alert(e.response?.data?.message || 'Failed to add to cart')
+  }
 }
 </script>
 
 <style scoped>
-.product-card { 
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.75rem;
-  overflow: hidden;
+.product-card {
   display: flex;
   flex-direction: column;
-  transition: box-shadow 0.2s, transform 0.2s;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transition: box-shadow var(--transition-slow), transform var(--transition-slow), border-color var(--transition-slow);
+  text-decoration: none;
+  color: inherit;
+  position: relative;
 }
+
 .product-card:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+  border-color: var(--color-border-hover);
 }
-.product-image { 
-  width: 100%; 
-  height: 200px; 
-  background: #f8fafc;
+
+.card-image-wrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.product-card:hover .card-image {
+  transform: scale(1.08);
+}
+
+.image-placeholder {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--color-text-muted);
 }
-.product-image img { 
-  width: 100%; 
-  height: 100%; 
-  object-fit: cover; 
+
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--transition-slow);
 }
-.image-placeholder { 
-  display: flex; 
-  flex-direction: column;
-  align-items: center; 
-  justify-content: center; 
-  gap: 0.5rem;
-  color: #94a3b8; 
+
+.product-card:hover .card-overlay {
+  opacity: 1;
 }
-.product-info { 
-  padding: 1rem; 
+
+.overlay-text {
+  padding: 0.5rem 1.25rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  transform: translateY(8px);
+  transition: transform var(--transition-slow);
+}
+
+.product-card:hover .overlay-text {
+  transform: translateY(0);
+}
+
+.card-body {
+  padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  flex: 1;
 }
-.product-info h3 { 
-  margin: 0; 
-  font-size: 1rem;
+
+.card-category {
+  font-size: 0.7rem;
   font-weight: 600;
-  color: #1e293b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+}
+
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-height: 2.65em;
 }
-.price { 
+
+.card-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.card-price {
+  font-size: 1.1rem;
   font-weight: 700;
-  color: #4f46e5;
-  font-size: 1.25rem;
-  margin: 0;
+  color: var(--color-primary);
+  letter-spacing: -0.02em;
 }
-.view-btn {
-  display: inline-block;
-  padding: 0.5rem 1rem;
-  background: #4f46e5;
+
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  transition: all var(--transition);
+}
+
+.btn-icon:hover {
+  background: var(--color-primary);
   color: #fff;
-  text-decoration: none;
-  border-radius: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-align: center;
-  transition: background 0.15s;
-  margin-top: 0.25rem;
-}
-.view-btn:hover {
-  background: #4338ca;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+  transform: scale(1.1);
 }
 </style>

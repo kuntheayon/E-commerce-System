@@ -9,16 +9,35 @@ use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
+    private function generateUniqueSlug(string $name, ?int $excludeId = null): string
+    {
+        $slug = Str::slug($name);
+        $originalSlug = $slug;
+        $counter = 1;
+
+        do {
+            $query = Category::where('slug', $slug);
+            if ($excludeId) {
+                $query->where('id', '!=', $excludeId);
+            }
+            if (! $query->exists()) {
+                return $slug;
+            }
+            $slug = $originalSlug.'-'.$counter;
+            $counter++;
+        } while (true);
+    }
+
     public function index()
     {
         $categories = Category::latest()->paginate(10);
+
         return view('admin.categories.index', compact('categories'));
     }
 
     public function create()
     {
-        $categories = Category::all();
-        return view('admin.categories.create', compact('categories'));
+        return view('admin.categories.create');
     }
 
     public function store(Request $request)
@@ -27,15 +46,12 @@ class CategoryController extends Controller
             'name' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:categories,slug',
             'description' => 'nullable|string',
-            'is_active' => 'sometimes|boolean',
         ]);
 
-        if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['name']);
-        }
+        $validated['is_active'] = $request->boolean('is_active');
 
-        if (!isset($validated['is_active'])) {
-            $validated['is_active'] = false;
+        if (empty($validated['slug'])) {
+            $validated['slug'] = $this->generateUniqueSlug($validated['name']);
         }
 
         Category::create($validated);
@@ -46,12 +62,14 @@ class CategoryController extends Controller
     public function show(string $id)
     {
         $category = Category::findOrFail($id);
+
         return view('admin.categories.show', compact('category'));
     }
 
     public function edit(string $id)
     {
         $category = Category::findOrFail($id);
+
         return view('admin.categories.edit', compact('category'));
     }
 
@@ -61,13 +79,14 @@ class CategoryController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'slug' => 'nullable|string|max:255|unique:categories,slug,' . $category->id,
+            'slug' => 'nullable|string|max:255|unique:categories,slug,'.$category->id,
             'description' => 'nullable|string',
-            'is_active' => 'sometimes|boolean',
         ]);
 
+        $validated['is_active'] = $request->boolean('is_active');
+
         if (empty($validated['slug'])) {
-            $validated['slug'] = Str::slug($validated['name']);
+            $validated['slug'] = $this->generateUniqueSlug($validated['name'], $category->id);
         }
 
         $category->update($validated);

@@ -31,10 +31,11 @@ class CartController extends Controller
         ]);
 
         $cart = Cart::firstOrCreate(['user_id' => Auth::id()]);
+        $product = \App\Models\Product::findOrFail($request->product_id);
 
         $item = CartItem::updateOrCreate(
             ['cart_id' => $cart->id, 'product_id' => $request->product_id],
-            ['quantity' => $request->quantity, 'price' => $request->quantity * ($request->price ?? 0)]
+            ['quantity' => $request->quantity, 'price' => $request->quantity * $product->price]
         );
 
         return response()->json($item->load('product'), 201);
@@ -49,9 +50,10 @@ class CartController extends Controller
         $cart = Cart::where('user_id', Auth::id())->firstOrFail();
         $item = CartItem::where('cart_id', $cart->id)->where('id', $id)->firstOrFail();
 
+        $unitPrice = $item->price / $item->quantity;
         $item->update([
             'quantity' => $request->quantity,
-            'price' => $request->quantity * $item->price / $item->quantity,
+            'price' => $request->quantity * $unitPrice,
         ]);
 
         return response()->json($item->load('product'));
